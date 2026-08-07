@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
@@ -11,6 +11,8 @@ import { Badge } from "../components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { api } from "../lib/api";
+import { useLivePolling } from "../hooks/useLivePolling";
+import { LiveBadge } from "../components/LiveBadge";
 
 const COLORS = ["#22c55e", "#5ec89b", "#2f9e79", "#8fbf49", "#4fa3b8", "#a3e635"];
 const chartTooltip = {
@@ -45,10 +47,7 @@ export default function AdminUserDetail() {
   const load = () =>
     api.get(`/admin/users/${userId}`).then((r) => setD(r.data)).catch(() => toast.error("Could not load user"));
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  const lastUpdated = useLivePolling(load, 10000);
 
   const toggleStatus = async () => {
     const status = d.user.status === "active" ? "suspended" : "active";
@@ -98,12 +97,15 @@ export default function AdminUserDetail() {
               <span className="label-xs">Last login {user.last_login ? user.last_login.slice(0, 16).replace("T", " ") : "—"}</span>
             </div>
           </div>
-          <Button onClick={toggleStatus} variant="outline" data-testid="detail-toggle-status-btn"
-            className={`rounded-full ${user.status === "active"
-              ? "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
-              : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"}`}>
-            {user.status === "active" ? <><Ban className="mr-2 h-4 w-4" /> Suspend user</> : <><CheckCircle2 className="mr-2 h-4 w-4" /> Reactivate user</>}
-          </Button>
+          <div className="flex items-center gap-3">
+            <LiveBadge lastUpdated={lastUpdated} testid="detail-live-badge" />
+            <Button onClick={toggleStatus} variant="outline" data-testid="detail-toggle-status-btn"
+              className={`rounded-full ${user.status === "active"
+                ? "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
+                : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"}`}>
+              {user.status === "active" ? <><Ban className="mr-2 h-4 w-4" /> Suspend user</> : <><CheckCircle2 className="mr-2 h-4 w-4" /> Reactivate user</>}
+            </Button>
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-2 lg:grid-cols-5 gap-4">

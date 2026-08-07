@@ -19,6 +19,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { api, IMG } from "../lib/api";
+import { useLivePolling } from "../hooks/useLivePolling";
+import { LiveBadge } from "../components/LiveBadge";
 
 const chartTooltip = {
   contentStyle: { background: "hsl(150 20% 9%)", border: "1px solid hsl(150 15% 20%)", borderRadius: 8, fontSize: 12 },
@@ -64,13 +66,17 @@ export default function Admin() {
   }, [q, statusFilter]);
 
   useEffect(() => {
-    load().catch(() => toast.error("Could not load admin data"));
-  }, [load]);
-
-  useEffect(() => {
     const t = setTimeout(() => loadUsers().catch(() => toast.error("Could not load users")), 250);
     return () => clearTimeout(t);
   }, [loadUsers]);
+
+  const lastUpdated = useLivePolling(async () => {
+    try {
+      await Promise.all([load(), loadUsers()]);
+    } catch {
+      /* keep last known data on a failed refresh */
+    }
+  }, 10000);
 
   const saveTip = async () => {
     if (!form.title.trim() || !form.description.trim()) return toast.error("Title and description are required");
@@ -124,11 +130,12 @@ export default function Admin() {
       <div className="relative h-44 overflow-hidden border-b border-border grain">
         <img src={IMG.pines} alt="Forest" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/30" />
-        <div className="relative mx-auto max-w-7xl px-6 h-full flex items-center">
+        <div className="relative mx-auto max-w-7xl px-6 h-full flex items-center justify-between">
           <div>
             <span className="label-xs">Control room</span>
             <h1 className="mt-2 font-display text-3xl md:text-4xl tracking-tight">Admin dashboard</h1>
           </div>
+          <LiveBadge lastUpdated={lastUpdated} testid="admin-live-badge" />
         </div>
       </div>
 
