@@ -8,6 +8,7 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Calculator from "./pages/Calculator";
 import Admin from "./pages/Admin";
+import AdminUserDetail from "./pages/AdminUserDetail";
 
 const Guard = ({ children, adminOnly }) => {
   const { user, loading } = useAuth();
@@ -53,6 +54,14 @@ function App() {
               element={
                 <Guard adminOnly>
                   <Admin />
+                </Guard>
+              }
+            />
+            <Route
+              path="/admin/users/:userId"
+              element={
+                <Guard adminOnly>
+                  <AdminUserDetail />
                 </Guard>
               }
             />

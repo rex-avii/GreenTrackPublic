@@ -1,10 +1,13 @@
 import { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, LineChart, Line,
 } from "recharts";
-import { Users, Activity, Leaf, Wallet, Plus, Trash2, Pencil, Loader2, Ban, CheckCircle2 } from "lucide-react";
+import {
+  Users, Activity, Leaf, Wallet, Plus, Trash2, Pencil, Loader2, Ban, CheckCircle2, Search, ChevronRight,
+} from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
@@ -13,7 +16,7 @@ import { Badge } from "../components/ui/badge";
 import { Switch } from "../components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { api, IMG } from "../lib/api";
 
@@ -36,24 +39,38 @@ const Kpi = ({ label, value, icon: Icon, i, testid }) => (
 );
 
 export default function Admin() {
+  const nav = useNavigate();
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [tips, setTips] = useState([]);
+  const [feed, setFeed] = useState([]);
+  const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blankTip);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, u, t] = await Promise.all([api.get("/admin/stats"), api.get("/admin/users"), api.get("/admin/tips")]);
+    const [s, t, a] = await Promise.all([api.get("/admin/stats"), api.get("/admin/tips"), api.get("/admin/activity")]);
     setStats(s.data);
-    setUsers(u.data);
     setTips(t.data);
+    setFeed(a.data);
   }, []);
+
+  const loadUsers = useCallback(async () => {
+    const { data } = await api.get("/admin/users", { params: { q, status: statusFilter } });
+    setUsers(data);
+  }, [q, statusFilter]);
 
   useEffect(() => {
     load().catch(() => toast.error("Could not load admin data"));
   }, [load]);
+
+  useEffect(() => {
+    const t = setTimeout(() => loadUsers().catch(() => toast.error("Could not load users")), 250);
+    return () => clearTimeout(t);
+  }, [loadUsers]);
 
   const saveTip = async () => {
     if (!form.title.trim() || !form.description.trim()) return toast.error("Title and description are required");
@@ -167,24 +184,42 @@ export default function Admin() {
           <TabsList className="bg-secondary border border-border" data-testid="admin-tabs">
             <TabsTrigger value="users" data-testid="admin-tab-users" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Users</TabsTrigger>
             <TabsTrigger value="tips" data-testid="admin-tab-tips" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Recommendation library</TabsTrigger>
+            <TabsTrigger value="activity" data-testid="admin-tab-activity" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Activity feed</TabsTrigger>
           </TabsList>
 
           <TabsContent value="users" className="mt-6">
-            <div className="rounded-lg border border-white/10 bg-card overflow-hidden" data-testid="admin-users-table">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[220px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email"
+                  data-testid="admin-user-search" className="pl-9 bg-secondary border-border focus-visible:ring-primary" />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40 bg-secondary border-border" data-testid="admin-status-filter"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="suspended">Suspended</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="mt-4 rounded-lg border border-white/10 bg-card overflow-hidden" data-testid="admin-users-table">
               <Table>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    {["User", "Role", "Entries", "Latest footprint", "Status", "Joined", ""].map((h) => (
+                    {["User", "Role", "Entries", "Latest footprint", "Saved", "Status", "Last login", ""].map((h) => (
                       <TableHead key={h} className="label-xs">{h}</TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.length === 0 && (
-                    <TableRow><TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-10">No users yet.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-10">No users match this filter.</TableCell></TableRow>
                   )}
                   {users.map((u) => (
-                    <TableRow key={u.user_id} className="border-border hover:bg-accent/40" data-testid={`user-row-${u.email}`}>
+                    <TableRow key={u.user_id} onClick={() => nav(`/admin/users/${u.user_id}`)}
+                      className="border-border hover:bg-accent/40 cursor-pointer" data-testid={`user-row-${u.email}`}>
                       <TableCell>
                         <div className="text-sm">{u.name}</div>
                         <div className="text-xs text-muted-foreground">{u.email}</div>
@@ -196,16 +231,48 @@ export default function Admin() {
                       </TableCell>
                       <TableCell className="text-sm">{u.entries_count}</TableCell>
                       <TableCell className="text-sm">{u.latest_footprint ? `${u.latest_footprint} kg` : "—"}</TableCell>
+                      <TableCell className="text-sm text-primary">${u.money_saved} / {u.co2_saved} kg</TableCell>
                       <TableCell>
                         <span className={`text-xs ${u.status === "active" ? "text-primary" : "text-destructive"}`}>{u.status}</span>
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{u.created_at?.slice(0, 10)}</TableCell>
-                      <TableCell className="text-right">
-                        <Button size="sm" variant="ghost" onClick={() => toggleUser(u)} data-testid={`toggle-user-${u.email}`}
+                      <TableCell className="text-xs text-muted-foreground">{u.last_login ? u.last_login.slice(0, 10) : "—"}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap">
+                        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); toggleUser(u); }} data-testid={`toggle-user-${u.email}`}
                           className="rounded-full text-muted-foreground hover:text-foreground hover:bg-white/5">
                           {u.status === "active" ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                         </Button>
+                        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); nav(`/admin/users/${u.user_id}`); }}
+                          data-testid={`view-user-${u.email}`}
+                          className="rounded-full text-muted-foreground hover:text-foreground hover:bg-white/5">
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
                       </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="activity" className="mt-6">
+            <div className="rounded-lg border border-white/10 bg-card overflow-hidden" data-testid="admin-activity-table">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-border hover:bg-transparent">
+                    {["When", "User", "Action", "Detail"].map((h) => <TableHead key={h} className="label-xs">{h}</TableHead>)}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {feed.length === 0 && (
+                    <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-10">No activity recorded yet.</TableCell></TableRow>
+                  )}
+                  {feed.map((a) => (
+                    <TableRow key={a.activity_id} onClick={() => nav(`/admin/users/${a.user_id}`)}
+                      className="border-border hover:bg-accent/40 cursor-pointer">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{a.created_at.slice(0, 19).replace("T", " ")}</TableCell>
+                      <TableCell className="text-sm">{a.email}</TableCell>
+                      <TableCell className="text-sm text-primary">{a.action.replace(/_/g, " ")}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{a.detail}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -258,6 +325,9 @@ export default function Admin() {
         <DialogContent className="bg-card border-border" data-testid="tip-dialog">
           <DialogHeader>
             <DialogTitle className="font-display tracking-tight">{editing ? "Edit recommendation" : "New recommendation"}</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Curated recommendations appear in every user's plan alongside their AI tips.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
