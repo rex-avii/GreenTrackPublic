@@ -1,0 +1,90 @@
+{
+  "theme_mode": "dark-first",
+  "typography": {
+    "headings": {
+      "font_family": "Outfit",
+      "weights": ["300", "700"],
+      "usage": "Use tight letter spacing (tracking-tight) for large headers. Do not use Inter for headings."
+    },
+    "body": {
+      "font_family": "DM Sans",
+      "weights": ["400", "500"],
+      "usage": "Loose line-height (leading-relaxed) for readable body text."
+    },
+    "labels": {
+      "style": "Uppercase, tiny text, wide spacing (tracking-[0.2em])."
+    }
+  },
+  "colors": {
+    "background": "hsl(150, 20%, 6%)",
+    "foreground": "hsl(150, 15%, 90%)",
+    "card": "hsl(150, 20%, 9%)",
+    "card_foreground": "hsl(150, 15%, 90%)",
+    "primary": "hsl(142, 71%, 45%)",
+    "primary_foreground": "hsl(150, 80%, 10%)",
+    "muted": "hsl(150, 10%, 15%)",
+    "border": "hsl(150, 15%, 20%)",
+    "accent": "hsl(150, 20%, 15%)",
+    "chart_1": "hsl(142, 71%, 45%)",
+    "chart_2": "hsl(150, 50%, 60%)",
+    "notes": "Premium sustainable dark mode. Avoid pure black. Use deep forest blacks and grays. Accent green used sparingly for active/healthy states."
+  },
+  "visual_enhancers": {
+    "glassmorphism": "Use 'bg-black/60 backdrop-blur-xl border border-white/10' for sticky headers and overlays. Do not use fully transparent backgrounds over content.",
+    "textures": "Apply a subtle noise/grain texture over the landing page hero for an earthy, non-digital feel.",
+    "borders": "1px delicate inner stroke on cards (border-white/10) to separate from background. Max 8px border-radius.",
+    "glows": "Instead of full-screen gradients, use localized blur-3xl soft radial glows in the background behind hero text or active dashboard widgets."
+  },
+  "layouts": {
+    "landing_page": "Bento Grid (Tetris Mode A). Asymmetrical feature grids. Generous spacing (p-12 to p-24).",
+    "dashboard": "High Density Grid (Mode B). Data-dense layouts. Tight gaps (gap-4 or gap-6). Cardless or 1px subtle borders. Use purely vertical and horizontal alignment grids."
+  },
+  "motion": {
+    "landing_page": "Smooth scrolling via lenis. Staggered reveal animations using framer-motion. Parallax scrolling for background images.",
+    "dashboard": "Micro-interactions. Hovering cards lifts them (-translate-y-1). Smooth transitions on color and background.",
+    "interactive": "Buttons must have distinct hover and active states (lighter hue of active color)."
+  },
+  "components": {
+    "customization": "Shadcn components heavily modified to remove Vercel-look. Use flat solid surfaces or glassmorphism. Avoid generic drop shadows, use 1px borders instead.",
+    "charts": "Recharts (via Shadcn charts) using the green palette.",
+    "toasts": "Sonner (located in /app/frontend/src/components/ui/sonner.js)"
+  },
+  "media": {
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1483982258113-b72862e6cff6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwxfHxkYXJrJTIwZm9yZXN0JTIwbWlzdHklMjBkZWVwJTIwZ3JlZW58ZW58MHx8fHwxNzg2MTE4NTc4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Dark misty forest. Use as the Hero background image on the landing page with bg-black/50 overlay.",
+        "category": "hero_background"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1506452305024-9d3f02d1c9b5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwzfHxkYXJrJTIwZm9yZXN0JTIwbWlzdHklMjBkZWVwJTIwZ3JlZW58ZW58MHx8fHwxNzg2MTE4NTc4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Green pine trees. Use for 'Eco-Friendly Solutions' feature block.",
+        "category": "feature_image"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1466611653911-95081537e5b7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwxfHxyZW5ld2FibGUlMjBlbmVyZ3klMjBzb2xhciUyMHdpbmQlMjBkYXJrfGVufDB8fHx8MTc4NjExODU3OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Wind turbines at sunset. Use for 'Carbon Offset / Savings' block.",
+        "category": "feature_image"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1467533003447-e295ff1b0435?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxyZW5ld2FibGUlMjBlbmVyZ3klMjBzb2xhciUyMHdpbmQlMjBkYXJrfGVufDB8fHx8MTc4NjExODU3OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Clean wind turbines. Use in the dashboard as a decorative banner or recommendation card image.",
+        "category": "dashboard_banner"
+      }
+    ],
+    "icons": "Use @phosphor-icons/react for Duotone, premium feeling icons across the landing page and dashboard. Install via `yarn add @phosphor-icons/react`."
+  },
+  "accessibility": {
+    "contrast": "Ensure 4.5:1 for body text. Off-white text on dark forest background passes easily.",
+    "testing": "All interactive elements MUST include data-testid attribute in kebab-case."
+  },
+  "universal_guidelines_for_main_agent": [
+    "Do NOT use HTML-based components for advanced user interactions. Use Shadcn for dropdowns, tabs, dialogs.",
+    "Do not apply universal transition (transition: all). Use specific transitions (transition: transform 0.2s ease).",
+    "Never center align the app container. No .App { text-align: center; }.",
+    "Never use placeholder URLs (via.placeholder.com). Use the provided image URLs.",
+    "Always explicitly set text color on hover.",
+    "Provide empty states for the dashboard charts and tables."
+  ],
+  "instructions_to_main_agent": "Read this JSON. Install dependencies like lenis, framer-motion, @phosphor-icons/react, recharts, sonner. Initialize shadcn components in javascript (.js/.jsx). Apply the color palette to tailwind.config.js and index.css. Build the Landing Page, Auth (OTP flow mock), User Dashboard, and Admin Dashboard according to these guidelines. Follow the dark forest theme stringently. Use the image URLs provided."
+}
