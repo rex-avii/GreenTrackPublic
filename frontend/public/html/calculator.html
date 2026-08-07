@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log your carbon usage — GreenTrack.ai</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-testid="calculator-page">
+    <header class="nav" id="nav"></header>
+
+    <div class="banner">
+      <img src="" alt="Wind turbines" id="bannerImg" />
+      <div class="wrap inner">
+        <div>
+          <span class="label">Data collection</span>
+          <h1>Log your carbon usage</h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap mt-32" style="padding-bottom: 80px">
+      <div class="tabs" data-testid="mode-tabs">
+        <button class="active" data-mode="simple" data-testid="mode-simple">Simple form</button>
+        <button data-mode="detailed" data-testid="mode-detailed">Detailed survey</button>
+      </div>
+
+      <div id="progressWrap" class="mt-24" hidden>
+        <div class="flex between">
+          <span class="label" id="stepLabel"></span>
+          <span class="label" id="pctLabel"></span>
+        </div>
+        <div class="progress" data-testid="survey-progress"><i id="progressBar" style="width: 0%"></i></div>
+      </div>
+
+      <div class="card mt-24" style="padding: 32px">
+        <div class="flex">
+          <span class="ico" style="font-size: 22px; color: var(--primary)" id="stepIcon">⚡</span>
+          <div>
+            <h2 id="stepTitle" style="font-size: 20px">Quick estimate</h2>
+            <p class="muted" style="font-size: 14px; margin: 2px 0 0" id="stepSub">
+              Four essentials — done in under a minute.
+            </p>
+          </div>
+        </div>
+
+        <div id="fields" class="two-col mt-32"></div>
+
+        <div class="flex between mt-32" style="border-top: 1px solid var(--border); padding-top: 24px">
+          <button class="btn ghost" id="backBtn" data-testid="calc-back-btn">← Cancel</button>
+          <button class="btn" id="nextBtn" data-testid="calc-submit-btn">Calculate footprint</button>
+        </div>
+      </div>
+
+      <p class="label mt-24">Leave a field blank if it does not apply — it counts as zero.</p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/calculator.js"></script>
+  </body>
+</html>

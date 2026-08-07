@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GreenTrack.ai — Cut your carbon, keep the savings</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-testid="landing-page">
+    <header class="nav" id="nav"></header>
+
+    <section class="hero">
+      <div class="hero-bg">
+        <img src="" alt="Misty dark forest" id="heroImg" />
+      </div>
+      <div class="glow" style="height: 420px; width: 420px; top: -100px; right: 40px"></div>
+      <div class="wrap hero-inner">
+        <div class="pill"><span class="label green">Carbon intelligence for households</span></div>
+        <h1>Cut your carbon.<br /><em>Keep the savings.</em></h1>
+        <p class="lead">
+          GreenTrack.ai measures where your emissions actually come from, then hands you a ranked plan of
+          changes that shrink your footprint and your bills at the same time.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="login.html" data-testid="hero-get-started-btn">Start free measurement →</a>
+          <a class="btn ghost" href="#how" data-testid="hero-how-btn">See how it works</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>6</b><span class="label">Emission categories</span></div>
+          <div class="stat"><b>AI</b><span class="label">Personalised plans</span></div>
+          <div class="stat"><b>$1.4k</b><span class="label">Avg yearly savings</span></div>
+          <div class="stat"><b>OTP</b><span class="label">Passwordless security</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee">
+      <div class="marquee-track" id="marquee"></div>
+    </div>
+
+    <section class="pad wrap" id="impact">
+      <p class="section-head reveal">
+        Most people overestimate the impact of small gestures and miss the two or three changes that actually
+        move the needle. <b>We find those for you.</b>
+      </p>
+
+      <div class="grid c3 mt-48">
+        <div class="feature-img reveal">
+          <img src="" alt="Pine forest" id="pinesImg" />
+          <div class="body">
+            <span class="ico">↓</span>
+            <h3>Reduction that pays for itself</h3>
+            <p>
+              Every recommendation carries an estimated monthly CO₂ reduction and a currency figure, so you can
+              prioritise by wallet as much as by planet.
+            </p>
+          </div>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">✦</span>
+          <h3>AI, not generic checklists</h3>
+          <p>Your numbers go to Claude Sonnet 4.6, which ranks interventions against your biggest categories.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">◈</span>
+          <h3>Savings ledger</h3>
+          <p>Completed actions accumulate into a running total of money and carbon avoided.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">⚡</span>
+          <h3>Home energy</h3>
+          <p>Electricity and gas, converted with grid-accurate emission factors.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">◎</span>
+          <h3>Mobility</h3>
+          <p>Car, transit and flight hours weighted separately, because they are wildly different.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">◍</span>
+          <h3>Diet</h3>
+          <p>Five dietary profiles from meat-heavy to vegan, each with its own monthly baseline.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">♲</span>
+          <h3>Waste &amp; water</h3>
+          <p>Recycling behaviour directly changes the factor applied to your household waste.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">⛨</span>
+          <h3>OTP security</h3>
+          <p>Codes expire in 10 minutes and are capped at five attempts. No passwords to leak.</p>
+        </div>
+        <div class="card lift reveal">
+          <span class="ico">▤</span>
+          <h3>Month-on-month</h3>
+          <p>Every submission is archived, so your trend line becomes the real progress report.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad" id="how" style="border-top: 1px solid var(--border); position: relative">
+      <div class="glow" style="height: 360px; width: 360px; top: 40px; left: 25%"></div>
+      <div class="wrap" style="position: relative">
+        <span class="label">The process</span>
+        <h2 class="mt-16" style="font-size: clamp(28px, 4vw, 38px)">
+          Four steps from guesswork to a costed plan
+        </h2>
+        <div class="steps">
+          <div class="step reveal">
+            <b class="n">01</b>
+            <h3>Verify with OTP</h3>
+            <p>Passwordless sign-in. A six-digit code lands in your inbox — nothing to forget or leak.</p>
+          </div>
+          <div class="step reveal">
+            <b class="n">02</b>
+            <h3>Log your usage</h3>
+            <p>Quick estimate in 60 seconds, or the detailed survey across energy, travel, food and waste.</p>
+          </div>
+          <div class="step reveal">
+            <b class="n">03</b>
+            <h3>Get AI solutions</h3>
+            <p>Claude analyses your exact numbers and returns ranked actions with real monthly savings.</p>
+          </div>
+          <div class="step reveal">
+            <b class="n">04</b>
+            <h3>Track money saved</h3>
+            <p>Tick off actions as you adopt them. Watch CO₂ drop and cash saved climb, month after month.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <img src="" alt="Wind turbines at dusk" id="ctaImg" />
+      <div class="inner">
+        <img class="logo" src="" alt="GreenTrack.ai logo" id="ctaLogo" />
+        <h2>Know your number. Then bring it down.</h2>
+        <p class="lead" style="max-width: 460px">
+          No credit card, no password. Enter your email, verify the code, and get your first footprint report in
+          under two minutes.
+        </p>
+        <a class="btn mt-24" href="login.html" data-testid="cta-start-btn">Create my account →</a>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <div class="flex">
+          <img src="" alt="logo" id="footLogo" />
+          <span style="font-family: Outfit, sans-serif; font-size: 14px">greentrack<b class="green" style="font-weight: 400">.ai</b></span>
+        </div>
+        <span class="label">© 2026 GreenTrack.ai — measure, reduce, save</span>
+      </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+      document.getElementById("heroImg").src = IMG.hero;
+      document.getElementById("pinesImg").src = IMG.pines;
+      document.getElementById("ctaImg").src = IMG.turbines2;
+      document.getElementById("ctaLogo").src = LOGO;
+      document.getElementById("footLogo").src = LOGO;
+
+      const words = ["Electricity", "Natural gas", "Car travel", "Public transit", "Air travel", "Diet", "Waste", "Water", "Goods"];
+      document.getElementById("marquee").innerHTML = [...words, ...words]
+        .map((w) => `<span class="label">${w}</span>`)
+        .join("");
+    </script>
+  </body>
+</html>

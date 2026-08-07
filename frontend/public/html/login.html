@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in — GreenTrack.ai</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-testid="auth-page">
+    <header class="nav" id="nav"></header>
+
+    <div class="split">
+      <div class="visual">
+        <img src="" alt="Forest" id="visualImg" />
+        <div class="body">
+          <h2>Every tonne you avoid is money you never spent.</h2>
+          <p class="lead">Passwordless access, secured by a one-time code delivered to your inbox.</p>
+        </div>
+      </div>
+
+      <div class="form-side">
+        <div class="glow" style="height: 280px; width: 280px; top: 80px; right: 0"></div>
+        <div class="form-box">
+          <img class="logo" src="" alt="GreenTrack.ai" id="formLogo" />
+
+          <!-- STEP 1 -->
+          <form id="emailStep" data-testid="email-step">
+            <span class="label mt-24" style="display: block">Step 1 of 2</span>
+            <h1>Sign in to GreenTrack</h1>
+            <p class="muted" style="font-size: 14px; margin-top: 8px">
+              We'll email you a one-time code. New here? An account is created automatically.
+            </p>
+            <div class="field">
+              <span class="label">Name (optional)</span>
+              <input id="name" placeholder="Alex Green" data-testid="auth-name-input" />
+            </div>
+            <div class="field">
+              <span class="label">Email address</span>
+              <input id="email" type="email" placeholder="you@example.com" data-testid="auth-email-input" />
+            </div>
+            <button class="btn block mt-24" type="submit" id="sendBtn" data-testid="send-otp-btn">
+              Send verification code
+            </button>
+          </form>
+
+          <!-- STEP 2 -->
+          <form id="otpStep" hidden data-testid="otp-step">
+            <span class="label mt-24" style="display: block">Step 2 of 2</span>
+            <h1>Enter your code</h1>
+            <p class="muted" style="font-size: 14px; margin-top: 8px">
+              Sent to <b class="green" id="sentTo" style="font-weight: 400"></b>. Valid for 10 minutes.
+            </p>
+            <div class="devcode" id="devBox" hidden data-testid="dev-otp-code">
+              <span class="label green">Email delivery unavailable — dev code</span>
+              <b id="devCode"></b>
+            </div>
+            <input class="otp mt-24" id="code" inputmode="numeric" maxlength="6" placeholder="000000" data-testid="otp-input" />
+            <button class="btn block mt-16" type="submit" id="verifyBtn" data-testid="verify-otp-btn">
+              Verify &amp; continue
+            </button>
+            <div class="row-between">
+              <button class="textlink" type="button" id="backBtn" data-testid="otp-back-btn">← Change email</button>
+              <button class="textlink green" type="button" id="resendBtn" data-testid="resend-otp-btn">Resend code →</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/login.js"></script>
+  </body>
+</html>
