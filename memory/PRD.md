@@ -70,7 +70,18 @@ Claude now called from Node via the Emergent gateway. Nodemailer replaces aiosmt
 ## Test status
 - iteration_1: backend 20/20, frontend 5/6 (one transient 502)
 - iteration_2: backend 38/38, frontend 100%
-- iteration_3 (MERN): backend 37/37, frontend 100% (React **and** `/html/`) — no open issues
+- iteration_3 (MERN): backend 37/37, frontend 100% (React **and** `/html/`)
+- iteration_4/5/6 (routing audit): 100% — a three-attempt React logout regression is closed
+  (logout now does a full-page `window.location.assign('/')`, because react-router defers
+  programmatic navigation via `startTransition` and the still-mounted Guard won the race to `/auth`)
+
+## Routing notes
+- React SPA: `/`, `/auth`, `/dashboard`, `/calculator`, `/admin`, `/admin/users/:userId`, plus a
+  role-aware catch-all (guests → `/`, users → `/dashboard`, admins → `/admin`)
+- Plain HTML: `/html/{index,login,calculator,dashboard,admin}.html` and `/html/admin-user.html?id=`
+  — guards use `location.replace` so the back button can't return to a page you were kicked off;
+  a missing `?id=` redirects to `admin.html`
+- The HTML frontend is authored as real ES modules (`export`/`import`, Chart.js from esm.sh)
 
 ## Backlog
 **P0**
