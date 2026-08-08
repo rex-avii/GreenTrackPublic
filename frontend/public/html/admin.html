@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin — GreenTrack.ai</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body data-testid="admin-page">
+    <header class="nav" id="nav"></header>
+
+    <div class="banner">
+      <img src="" alt="Forest" id="bannerImg" />
+      <div class="wrap inner">
+        <div>
+          <span class="label">Control room</span>
+          <h1>Admin dashboard</h1>
+        </div>
+        <span class="live" data-testid="admin-live-badge"><span class="dot"></span><span class="label green" id="liveTime">Live</span></span>
+      </div>
+    </div>
+
+    <div class="wrap mt-32" style="padding-bottom: 80px">
+      <div class="grid c4" id="kpis"></div>
+
+      <div class="grid c2 mt-24">
+        <div class="chart-box" data-testid="admin-category-chart">
+          <div class="chart-head"><h2>Average emissions by category</h2></div>
+          <div class="chart-area"><canvas id="catChart"></canvas></div>
+        </div>
+        <div class="chart-box" data-testid="admin-trend-chart">
+          <div class="chart-head"><h2>Average footprint by month</h2></div>
+          <div class="chart-area"><canvas id="monthChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="tabs mt-48" data-testid="admin-tabs">
+        <button class="active" data-tab="users" data-testid="admin-tab-users">Users</button>
+        <button data-tab="tips" data-testid="admin-tab-tips">Recommendation library</button>
+        <button data-tab="activity" data-testid="admin-tab-activity">Activity feed</button>
+      </div>
+
+      <!-- USERS -->
+      <div class="tabpane mt-24" id="pane-users">
+        <div class="flex wrap">
+          <div class="grow"><input id="search" placeholder="Search by name or email" data-testid="admin-user-search" /></div>
+          <select id="statusFilter" style="width: 170px" data-testid="admin-status-filter">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+        <div class="table-wrap mt-16" data-testid="admin-users-table">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Role</th><th>Entries</th><th>Latest footprint</th><th>Saved</th><th>Status</th><th>Last login</th><th></th></tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TIPS -->
+      <div class="tabpane mt-24" id="pane-tips" hidden>
+        <div class="flex between wrap">
+          <p class="muted" style="font-size: 14px; margin: 0">
+            Curated recommendations shown to every user alongside their AI plan.
+          </p>
+          <button class="btn" id="addTipBtn" data-testid="add-tip-btn">+ New recommendation</button>
+        </div>
+        <div class="grid c3 mt-16" id="tipsGrid" data-testid="admin-tips-list"></div>
+      </div>
+
+      <!-- ACTIVITY -->
+      <div class="tabpane mt-24" id="pane-activity" hidden>
+        <div class="table-wrap" data-testid="admin-activity-table">
+          <table>
+            <thead><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+            <tbody id="activityBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIP MODAL -->
+    <div class="modal" id="tipModal" hidden data-testid="tip-dialog">
+      <div class="sheet">
+        <h2 id="tipModalTitle">New recommendation</h2>
+        <p class="muted" style="font-size: 13px; margin-top: 6px">
+          Curated recommendations appear in every user's plan alongside their AI tips.
+        </p>
+        <div class="field"><span class="label">Title</span><input id="tipTitle" data-testid="tip-title-input" /></div>
+        <div class="field"><span class="label">Description</span><textarea id="tipDesc" rows="3" data-testid="tip-desc-input"></textarea></div>
+        <div class="two-col mt-16">
+          <div>
+            <span class="label">Category</span>
+            <select id="tipCategory" class="mt-8" data-testid="tip-category-select">
+              <option>Home Energy</option><option>Travel</option><option>Food</option>
+              <option>Waste</option><option>Water</option><option>Goods</option><option>General</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Effort</span>
+            <select id="tipEffort" class="mt-8" data-testid="tip-effort-select">
+              <option>low</option><option>medium</option><option>high</option>
+            </select>
+          </div>
+          <div><span class="label">CO₂ saving (kg/mo)</span><input id="tipCo2" type="number" class="mt-8" data-testid="tip-co2-input" /></div>
+          <div><span class="label">Money saving (/mo)</span><input id="tipMoney" type="number" class="mt-8" data-testid="tip-money-input" /></div>
+        </div>
+        <label class="switch-row">
+          <span>Visible to users</span>
+          <span class="switch"><input type="checkbox" id="tipActive" checked data-testid="tip-active-switch" /><i></i></span>
+        </label>
+        <div class="flex end mt-24">
+          <button class="btn ghost" id="tipCancel">Cancel</button>
+          <button class="btn" id="tipSave" data-testid="save-tip-btn">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>

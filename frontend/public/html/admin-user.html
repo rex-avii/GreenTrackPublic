@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>User oversight — GreenTrack.ai</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body data-testid="admin-user-detail-page">
+    <header class="nav" id="nav"></header>
+
+    <div class="wrap page">
+      <a class="textlink" href="admin.html" data-testid="back-to-admin-btn">← All users</a>
+
+      <div id="loading" class="spinner"></div>
+
+      <div id="content" hidden>
+        <div class="flex between wrap divider mt-16">
+          <div>
+            <span class="label">User profile</span>
+            <h1 style="font-size: 30px" id="uName" data-testid="detail-user-name"></h1>
+            <p class="muted" style="font-size: 14px; margin: 4px 0 0" id="uEmail" data-testid="detail-user-email"></p>
+            <div class="flex wrap mt-16" id="uMeta"></div>
+          </div>
+          <div class="flex">
+            <span class="live" data-testid="detail-live-badge"><span class="dot"></span><span class="label green" id="liveTime">Live</span></span>
+            <button class="btn danger" id="statusBtn" data-testid="detail-toggle-status-btn">Suspend user</button>
+          </div>
+        </div>
+
+        <div class="grid c5 mt-24" id="kpis"></div>
+
+        <div class="grid c2 mt-24">
+          <div class="chart-box" data-testid="detail-trend-chart" style="grid-column: span 2">
+            <div class="chart-head"><h2>Footprint history</h2></div>
+            <div class="chart-area">
+              <canvas id="histChart"></canvas>
+              <div id="histEmpty" class="center-msg" hidden>Not enough entries for a trend.</div>
+            </div>
+          </div>
+          <div class="chart-box" data-testid="detail-breakdown-chart">
+            <div class="chart-head"><h2>Latest breakdown</h2></div>
+            <div class="chart-area">
+              <canvas id="pieChart"></canvas>
+              <div id="pieEmpty" class="center-msg" hidden>No entries yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs mt-48" data-testid="detail-tabs">
+          <button class="active" data-tab="entries" data-testid="detail-tab-entries">Entries &amp; raw data</button>
+          <button data-tab="actions" data-testid="detail-tab-actions">Adopted actions</button>
+          <button data-tab="plan" data-testid="detail-tab-plan">AI plan</button>
+          <button data-tab="activity" data-testid="detail-tab-activity">Activity log</button>
+        </div>
+
+        <div class="tabpane mt-24" id="pane-entries" data-testid="detail-entries-list"></div>
+
+        <div class="tabpane mt-24" id="pane-actions" hidden>
+          <div class="table-wrap" data-testid="detail-actions-table">
+            <table>
+              <thead><tr><th>Action</th><th>CO₂ saved</th><th>Money saved</th><th>Adopted at</th></tr></thead>
+              <tbody id="actionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tabpane mt-24 grid c3" id="pane-plan" hidden data-testid="detail-plan-list"></div>
+
+        <div class="tabpane mt-24" id="pane-activity" hidden>
+          <div class="card" data-testid="detail-activity-log"><ol class="timeline" id="timeline"></ol></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/adminUser.js"></script>
+  </body>
+</html>

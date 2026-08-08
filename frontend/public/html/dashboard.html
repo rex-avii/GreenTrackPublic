@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — GreenTrack.ai</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body data-testid="dashboard-page">
+    <header class="nav" id="nav"></header>
+
+    <div class="banner">
+      <img src="" alt="Wind turbines" id="bannerImg" />
+      <div class="wrap inner">
+        <div>
+          <span class="label">Your footprint</span>
+          <h1 id="greeting">Hello</h1>
+        </div>
+        <a class="btn" href="calculator.html" data-testid="new-entry-btn">+ New entry</a>
+      </div>
+    </div>
+
+    <div class="wrap mt-32" style="padding-bottom: 80px">
+      <div id="loading" class="spinner"></div>
+
+      <div id="empty" class="card dashed" hidden data-testid="dashboard-empty">
+        <span class="ico" style="font-size: 26px">🌿</span>
+        <h2 class="mt-16" style="font-size: 24px">No data yet</h2>
+        <p class="muted mt-8">Log your first month of usage to unlock charts and AI recommendations.</p>
+        <a class="btn mt-24" href="calculator.html" data-testid="empty-start-btn">Start measuring</a>
+      </div>
+
+      <div id="content" hidden>
+        <div class="grid c5" id="kpis"></div>
+
+        <div class="grid c2 mt-24">
+          <div class="chart-box" data-testid="trend-chart" style="grid-column: span 2">
+            <div class="chart-head">
+              <h2>Footprint over time</h2>
+              <span class="label">kg CO₂e / month</span>
+            </div>
+            <div class="chart-area"><canvas id="trendChart"></canvas><div id="trendEmpty" class="center-msg" hidden>Add another entry to see your trend line.</div></div>
+          </div>
+          <div class="chart-box" data-testid="breakdown-chart">
+            <div class="chart-head"><h2>Where it comes from</h2></div>
+            <div class="chart-area"><canvas id="pieChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="flex between wrap mt-48">
+          <div>
+            <span class="label">Your plan</span>
+            <h2 class="mt-8" style="font-size: 26px">Reduce carbon, save money</h2>
+          </div>
+          <div class="flex">
+            <span class="badge green" id="aiBadge" hidden>AI generated</span>
+            <button class="btn" id="genBtn" data-testid="generate-recs-btn">✦ Generate AI plan</button>
+          </div>
+        </div>
+
+        <div id="recsEmpty" class="card dashed mt-24" hidden data-testid="recs-empty">
+          <p class="muted">Generate your personalised plan to see ranked actions.</p>
+        </div>
+        <div class="grid c3 mt-24" id="recs" data-testid="recs-list"></div>
+      </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>
