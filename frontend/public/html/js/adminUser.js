@@ -1,7 +1,8 @@
-/* global Chart, api, toast, esc, dt, requireAuth, livePoll, chartBase, CHART_COLORS */
+/* global api, toast, esc, dt, requireAuth, livePoll, chartBase, CHART_COLORS, Chart */
 requireAuth(true);
 
 const userId = new URLSearchParams(location.search).get("id");
+if (!userId) location.replace("admin.html");
 let histChart = null;
 let pieChart = null;
 let current = null;

@@ -23,6 +23,14 @@ const Guard = ({ children, adminOnly }) => {
   return children;
 };
 
+// Unknown URLs land on the right home for who you are, not always the marketing page.
+const CatchAll = () => {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/" replace />;
+  return <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace />;
+};
+
 function App() {
   return (
     <div className="App">
@@ -65,7 +73,7 @@ function App() {
                 </Guard>
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<CatchAll />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

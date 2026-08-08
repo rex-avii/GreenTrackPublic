@@ -1,0 +1,32 @@
+{
+  "summary": "Exhaustive routing audit across BOTH the React SPA and the plain HTML frontend. 29/30 checks passed. The three recently-applied fixes are verified working: (1) React catch-all is now role-aware — logged-out visitors to /this-does-not-exist land on /, normal users land on /dashboard, admins land on /admin. (2) React browser tab title now reads 'GreenTrack.ai — Cut your carbon, keep the savings' (not 'Emergent | Fullstack App'). (3) /html/admin-user.html with no ?id= query now instantly redirects to /html/admin.html. All React guards behave correctly for logged-out, normal-user and admin cases on /dashboard, /calculator, /admin and /admin/users/:id. Hard-refresh on every React route works (no blank page, no 404). All /html/* guards work (logged-out → login.html; normal on admin.html/admin-user.html → dashboard.html). Cross-frontend token sharing verified: logging in via /html/ then visiting React /admin stays authenticated (same localStorage keys gt_token + gt_user). ONE REGRESSION FOUND: clicking the React navbar logout button while on /dashboard does clear the token but ends up on /auth instead of the required / (Landing). Frame-navigation trace shows /dashboard → / → /auth, i.e. it briefly hits Landing then bounces to /auth. This appears to be a race between setUser(null) and nav('/') and needs to be fixed. Also noted: AuthContext.logout() only removes localStorage key 'gt_token' — the HTML frontend's 'gt_user' key is left behind, causing a stale user record in localStorage until the next login (minor).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Navbar (React) logout button", "issue": "After click, URL trace is /dashboard → / → /auth. Requirement is that logout lands on / (Landing) and stays there. Token IS cleared correctly, but the user ends up on the OTP screen. Reproduced 2/2 times.", "selector": "[data-testid='nav-logout-btn']", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "React logout localStorage cleanup", "issue": "AuthContext.logout() removes only 'gt_token' from localStorage; 'gt_user' (written by the HTML frontend and by any code path that shares state) is left behind, leaking stale user metadata across sessions.", "affected_selectors": ["[data-testid='nav-logout-btn']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_4.json"],
+  "action_items": [
+    "Fix React navbar logout so it lands on / (Landing) instead of /auth. Suggested fix: replace `logout(); nav('/');` with a single-step approach — either wrap in setTimeout(()=>nav('/'),0), use `nav('/', {replace:true})` AFTER user state has settled (e.g. useEffect on user===null in a top-level component), or call `window.location.assign('/')` inside logout() to guarantee a full-page load to Landing. Root cause appears to be a race: react-router pushes '/', then before the user=null re-render commits, some second navigation to /auth fires (likely a stale Guard re-evaluation on /dashboard using the pre-nav location snapshot).",
+    "Have AuthContext.logout() also removeItem('gt_user') so the two frontends stay in sync on sign-out."
+  ],
+  "critical_code_review_comments": [
+    "Navbar logout handler `() => { logout(); nav('/'); }` mixes a state update with an imperative navigation in the same tick — this is the class of bug that lands people on the wrong page after sign-out. Prefer navigating from a useEffect that watches `user`.",
+    "AuthContext only clears 'gt_token' but the HTML frontend writes both 'gt_token' and 'gt_user'. The two must be cleared together to avoid stale identity leaking across frontends.",
+    "CatchAll returns null while loading — that means a hard-refresh on an unknown URL flashes a blank body for ~200-400ms before the redirect resolves. Consider showing the same spinner as Guard.",
+    "requireAuth() in /html/js/api.js uses location.href for the redirect, which is fine, but location.replace() would be more correct so that the back button doesn't return the user to a page they were kicked off of."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (skip)", "frontend": "96.7% (29/30 routing checks)"},
+  "test_credentials": "Admin: admin@greentrack.ai (auto-admin via ADMIN_EMAILS). Normal: routeqa@example.com. OTP dev_code returned in the /api/auth/request-otp response body.",
+  "seed_data_creation": "Only auto-registered a single user 'routeqa@example.com' via OTP verify. No entries/tips/actions created.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Only ONE issue remains: React navbar logout ends on /auth instead of /. Reproduce with: login as any user, land on /dashboard, click [data-testid='nav-logout-btn'], observe URL. Everything else (React catch-all, tab title, /html/admin-user.html?id= missing) is verified working. Both frontends share gt_token in localStorage and cross-frontend auth works. All hard-refresh deep-links work on the React SPA — no server-side 404 issue.",
+  "rca_of_the_issue": "React SPA logout bug — Root cause: onClick calls logout() (which does setUser(null)) then nav('/') in the same event handler. React batches the state update; between the router push to '/' and the user-state commit, a stale Guard re-render can fire Navigate('/auth', {replace:true}) using the pre-batch pathname='/dashboard'+user=null combination, so the final route resolves to /auth. Reproduction: (1) POST /api/auth/verify-otp, stash token/user in localStorage, (2) navigate to /dashboard, (3) click [data-testid='nav-logout-btn'], (4) observe framenavigated events: [/, /auth, /auth]. Mitigation: navigate from a useEffect that reacts to user===null, or force a full reload via window.location.assign('/')."
+}
