@@ -1,3 +1,4 @@
+/* global Chart, IMG, api, toast, esc, requireAuth, chartBase, CHART_COLORS */
 const me = requireAuth(false);
 document.getElementById("bannerImg").src = IMG.turbines2;
 document.getElementById("greeting").textContent = "Hello, " + (me?.name || "");

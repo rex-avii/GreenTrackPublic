@@ -48,7 +48,10 @@ function parseTips(raw) {
     effort: String(d.effort || "medium"),
     source: "ai",
   }));
-  if (out.length < 6) console.warn(`[ai] model returned only ${out.length} tips`);
+  if (out.length < 6) {
+    // Treat a short/partial parse as a failure so the caller falls back and flags ai_powered=false.
+    throw new Error(`model returned only ${out.length} tips`);
+  }
   return out;
 }
 

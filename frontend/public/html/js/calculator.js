@@ -1,3 +1,4 @@
+/* global IMG, api, toast, requireAuth */
 requireAuth(false);
 document.getElementById("bannerImg").src = IMG.turbines2;
 

@@ -3,27 +3,38 @@
 ## Original problem statement
 "create me a website named greentrack.ai. in this website we collect data from user regarding their carbon usage, we provide them with solutions to reduce their carbon usage and save money through it. create both user and admin dashboard. i need otp verification during the login process. create a website that looks clean and eco-friendly. add as much images (if required), and animations."
 
-Follow-ups: full admin oversight of every user's activity and data (per-user detail page); structured folder architecture; Nodemailer-equivalent SMTP email OTP.
+Follow-ups, in order:
+1. Full admin oversight of every user's activity and data (per-user detail page)
+2. Structured folder architecture
+3. Nodemailer email OTP
+4. Real-time admin dashboard
+5. A plain HTML/CSS/JS version of the project
+6. **Convert the whole project to MERN and remove all Python code**
 
 ## User choices
-- Email OTP (Resend key provided; SMTP/aiosmtplib added as primary provider, credentials pending)
+- Email OTP (Resend key supplied; SMTP/Nodemailer is the primary provider, credentials pending)
 - Simple form + detailed multi-step survey with month-over-month history
-- AI recommendations via Claude Sonnet 4.6 (Emergent Universal Key)
-- Admin: users list, aggregate stats, charts, manage recommendation content
+- AI recommendations via Claude Sonnet 4.6 (Emergent universal key)
+- Admin: users list, aggregate stats, charts, manage recommendation content, per-user drilldown
 - Dark forest / deep green premium theme; custom circular logo supplied by user
 
-## Architecture
-- **Frontend**: React 19, react-router 7, Tailwind, shadcn/ui, framer-motion, recharts, sonner
-  - `src/pages/` Landing, Auth, Calculator, Dashboard, Admin, AdminUserDetail
-  - `src/components/Navbar.jsx`, `src/context/AuthContext.jsx`, `src/lib/api.js`
-- **Backend**: FastAPI, layered package under `/app/backend/app/`
-  - `core/` config, database, security (JWT)
-  - `middleware/auth.py` current_user / admin_user dependencies
-  - `models/schemas.py` BaseDocument + User, Entry, Tip, Activity + request schemas
-  - `services/` email (aiosmtplib → Resend → dev code), footprint (emission factors), ai (Claude), activity, admin
-  - `routes/` auth, footprint, recommendations, admin — all mounted under `/api`
-  - `server.py` thin entry → `app.main.create_app()`
-- **DB**: MongoDB collections `users, otps, entries, actions, tips, recommendations, activities`
+## Architecture — MERN
+- **M**ongoDB — collections `users, otps, entries, actions, tips, recommendations, activities`
+- **E**xpress + Mongoose — `/app/server`
+  - `src/config/` env validation, Mongoose connection
+  - `src/models/index.js` all schemas (uuid string ids, `_id` stripped from responses)
+  - `src/middleware/` JWT auth (`requireAuth`, `requireAdmin`), asyncHandler, HttpError, errorHandler
+  - `src/services/` emailService (nodemailer → Resend → dev code), footprintService (emission factors),
+    aiService (Claude via the Emergent OpenAI-compatible gateway), activityService, adminService
+  - `src/controllers/` auth, footprint, recommendation, admin
+  - `src/routes/` mounted under `/api`
+  - Listens on 127.0.0.1:8002
+- **R**eact 19 SPA — `/app/frontend` (react-router 7, Tailwind, shadcn/ui, framer-motion, recharts, sonner)
+- **N**ode 20 runtime
+- Plain HTML/CSS/JS mirror of the whole app at `/app/frontend/public/html` (served at `/html/*`, Chart.js via CDN)
+- **Only remaining Python**: `/app/backend/server.py` — a ~73-line proxy/launcher shim, zero business
+  logic. It exists solely because the pod's read-only process manager is hard-wired to run
+  `uvicorn server:app` on 8001; it boots the Node API and forwards every request to it.
 
 ## User personas
 1. Household user — wants to know their footprint and cut bills.
@@ -31,39 +42,45 @@ Follow-ups: full admin oversight of every user's activity and data (per-user det
 
 ## Core requirements (static)
 - Passwordless email OTP login (10 min TTL, 5 attempt cap, resend cooldown)
-- Carbon data capture: simple (4 fields) and detailed (4-step survey)
+- Carbon capture: simple (4 fields) and detailed (4-step survey)
 - 6-category emissions model: home, travel, food, waste, water, goods
 - AI plan: 6 ranked actions with monthly kg CO₂e and money saved
-- Adoptable actions accumulating into savings ledger
-- Admin: platform stats, charts, user search/filter, per-user drilldown, activity feed, tip CRUD, suspend/reactivate
+- Adoptable actions accumulating into a savings ledger
+- Admin: platform stats, charts, search/filter, per-user drilldown, activity feed, tip CRUD, suspend
 
 ## Implemented
-**2026-06 (session 1)**
-- Landing page: hero with parallax image, marquee, bento grid, 4-step process, CTA, footer; framer-motion staggered reveals, grain + glow treatments
-- OTP auth (Resend + on-screen dev code fallback), JWT, admin-by-email-allowlist
-- Calculator: simple form + 4-step detailed survey with progress bar
-- User dashboard: 5 KPIs, area trend chart, breakdown pie, AI plan cards, adopt/undo actions
-- Admin dashboard: KPIs, category bar chart, monthly trend line, users table, tip CRUD dialog
-- Custom logo integrated in navbar, auth, CTA and OTP email template
+**2026-06 session 1** — Landing page (hero, marquee, bento grid, 4-step process, CTA, animations),
+OTP auth + JWT, calculator (simple + detailed), user dashboard (KPIs, trend, breakdown, AI plan,
+adopt actions), admin dashboard (KPIs, charts, users table, tip CRUD), logo integrated everywhere.
 
-**2026-06 (session 2)**
-- Backend restructured into core/middleware/models/services/routes
-- SMTP (aiosmtplib) as primary OTP provider, Resend fallback, dev code last resort
-- Activity logging across signup, login, OTP request, calculation, plan generation, action adopt/drop, all admin mutations
-- Admin: server-side user search + status filter, aggregated per-user metrics (N+1 removed), global activity feed tab
-- New `/admin/users/:userId` oversight page: profile, 5 KPIs, history chart, breakdown pie, tabs for entries (with every raw input), adopted actions, AI plan, activity timeline; suspend/reactivate
+**2026-06 session 2** — Backend split into layers; SMTP-first OTP delivery; activity logging across
+all user and admin events; admin user search + status filter + aggregated per-user metrics; global
+activity feed; `/admin/users/:id` oversight page (profile, 5 KPIs, history + breakdown charts, tabs
+for entries with every raw input, adopted actions, AI plan, activity timeline, suspend/reactivate).
+
+**2026-06 session 3** — Real-time admin: `useLivePolling` hook refreshes `/admin` and
+`/admin/users/:id` every 10s, pauses on hidden tab, instant refetch on refocus, pulsing LIVE badge.
+
+**2026-06 session 4** — Plain HTML/CSS/JS version of every screen at `/html/*`.
+
+**2026-06 session 5** — **Rewritten to MERN.** FastAPI + all Python business logic deleted and
+replaced by Express + Mongoose with an identical API contract, so both frontends work unchanged.
+Claude now called from Node via the Emergent gateway. Nodemailer replaces aiosmtplib.
 
 ## Test status
 - iteration_1: backend 20/20, frontend 5/6 (one transient 502)
-- iteration_2: backend 38/38, frontend 100% — no open issues
+- iteration_2: backend 38/38, frontend 100%
+- iteration_3 (MERN): backend 37/37, frontend 100% (React **and** `/html/`) — no open issues
 
 ## Backlog
 **P0**
-- Supply SMTP host/port/user/password (or verify a Resend domain) so OTP emails reach real inboxes; currently non-owner addresses fall back to the on-screen dev code
+- Supply SMTP host/port/user/password (or verify a Resend domain) so OTP emails reach real inboxes;
+  non-owner addresses currently fall back to the on-screen dev code
 **P1**
-- CSV export of users and entries; admin ability to edit/delete a user's entries
+- CSV export of users and entries; admin editing/deleting of a user's entries
 - Move AI plan generation to SSE/queued job (currently a ~14 s synchronous call)
-- Region-specific grid emission factors instead of a single global set
+- Surface a visible warning when the AI path falls back to the curated library
+- Region-specific grid emission factors instead of one global set
 **P2**
 - Goal setting with monthly targets and reminder emails
 - Leaderboards / social sharing of savings

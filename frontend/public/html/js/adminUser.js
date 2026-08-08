@@ -1,3 +1,4 @@
+/* global Chart, api, toast, esc, dt, requireAuth, livePoll, chartBase, CHART_COLORS */
 requireAuth(true);
 
 const userId = new URLSearchParams(location.search).get("id");

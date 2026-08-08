@@ -1,3 +1,4 @@
+/* global IMG, LOGO, api, toast, getUser, getToken, setAuth */
 document.getElementById("visualImg").src = IMG.pines;
 document.getElementById("formLogo").src = LOGO;
 

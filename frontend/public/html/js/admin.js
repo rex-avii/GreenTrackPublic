@@ -1,3 +1,4 @@
+/* global Chart, IMG, api, toast, esc, dt, requireAuth, livePoll, chartBase */
 requireAuth(true);
 document.getElementById("bannerImg").src = IMG.pines;
 
