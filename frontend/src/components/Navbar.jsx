@@ -84,8 +84,10 @@ export const Navbar = () => {
               <Button
                 variant="ghost"
                 onClick={() => {
+                  // Navigate away from the guarded route first, otherwise the Guard
+                  // sees user===null while still on /dashboard and bounces to /auth.
+                  nav("/", { replace: true });
                   logout();
-                  nav("/");
                 }}
                 className="rounded-full text-muted-foreground hover:text-foreground hover:bg-white/5"
                 data-testid="nav-logout-btn"

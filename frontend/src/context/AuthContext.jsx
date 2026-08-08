@@ -23,6 +23,7 @@ export const AuthProvider = ({ children }) => {
   };
   const logout = () => {
     localStorage.removeItem("gt_token");
+    localStorage.removeItem("gt_user");
     setUser(null);
   };
 

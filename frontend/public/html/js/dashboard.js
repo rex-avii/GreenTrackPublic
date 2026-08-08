@@ -1,4 +1,6 @@
-/* global Chart, IMG, api, toast, esc, requireAuth, chartBase, CHART_COLORS */
+import Chart from "https://esm.sh/chart.js@4.4.1/auto";
+import { IMG, api, toast, esc, requireAuth, chartBase, CHART_COLORS } from "./api.js";
+
 const me = requireAuth(false);
 document.getElementById("bannerImg").src = IMG.turbines2;
 document.getElementById("greeting").textContent = "Hello, " + (me?.name || "");

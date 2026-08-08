@@ -1,4 +1,6 @@
-/* global api, toast, esc, dt, requireAuth, livePoll, chartBase, CHART_COLORS, Chart */
+import Chart from "https://esm.sh/chart.js@4.4.1/auto";
+import { api, toast, esc, dt, requireAuth, livePoll, chartBase, CHART_COLORS } from "./api.js";
+
 requireAuth(true);
 
 const userId = new URLSearchParams(location.search).get("id");

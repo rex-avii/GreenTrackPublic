@@ -1,10 +1,10 @@
 /* Shared helpers for the plain HTML/CSS/JS version of GreenTrack.ai */
-const API = window.location.origin + "/api";
+export const API = window.location.origin + "/api";
 
-const LOGO =
+export const LOGO =
   "https://customer-assets-4nw71qhi.emergentagent.net/job_sustainable-dash/artifacts/o1rxwz05_WhatsApp%20Image%202026-08-04%20at%2012.12.53%20PM.jpeg";
 
-const IMG = {
+export const IMG = {
   hero: "https://images.unsplash.com/photo-1483982258113-b72862e6cff6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwxfHxkYXJrJTIwZm9yZXN0JTIwbWlzdHklMjBkZWVwJTIwZ3JlZW58ZW58MHx8fHwxNzg2MTE4NTc4fDA&ixlib=rb-4.1.0&q=85",
   pines:
     "https://images.unsplash.com/photo-1506452305024-9d3f02d1c9b5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwzfHxkYXJrJTIwZm9yZXN0JTIwbWlzdHklMjBkZWVwJTIwZ3JlZW58ZW58MHx8fHwxNzg2MTE4NTc4fDA&ixlib=rb-4.1.0&q=85",
@@ -14,22 +14,25 @@ const IMG = {
     "https://images.unsplash.com/photo-1467533003447-e295ff1b0435?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwzfHxyZW5ld2FibGUlMjBlbmVyZ3klMjBzb2xhciUyMHdpbmQlMjBkYXJrfGVufDB8fHx8MTc4NjExODU3OHww&ixlib=rb-4.1.0&q=85",
 };
 
-const CHART_COLORS = ["#22c55e", "#5ec89b", "#2f9e79", "#8fbf49", "#4fa3b8", "#a3e635"];
+export const CHART_COLORS = ["#22c55e", "#5ec89b", "#2f9e79", "#8fbf49", "#4fa3b8", "#a3e635"];
 
 /* ---------- auth storage ---------- */
-const getToken = () => localStorage.getItem("gt_token");
-const getUser = () => {
+export const getToken = () => localStorage.getItem("gt_token");
+
+export const getUser = () => {
   try {
     return JSON.parse(localStorage.getItem("gt_user"));
   } catch {
     return null;
   }
 };
-const setAuth = (token, user) => {
+
+export const setAuth = (token, user) => {
   localStorage.setItem("gt_token", token);
   localStorage.setItem("gt_user", JSON.stringify(user));
 };
-const clearAuth = () => {
+
+export const clearAuth = () => {
   localStorage.removeItem("gt_token");
   localStorage.removeItem("gt_user");
 };
@@ -39,28 +42,31 @@ async function request(path, { method = "GET", body } = {}) {
   const headers = { "Content-Type": "application/json" };
   const t = getToken();
   if (t) headers.Authorization = "Bearer " + t;
+
   const res = await fetch(API + path, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+
   let data = null;
   try {
     data = await res.json();
   } catch {
     /* empty body */
   }
+
   if (!res.ok) {
     if (res.status === 401) {
       clearAuth();
-      location.href = "login.html";
+      location.replace("login.html");
     }
     throw new Error((data && data.detail) || "Request failed");
   }
   return data;
 }
 
-const api = {
+export const api = {
   get: (p) => request(p),
   post: (p, body) => request(p, { method: "POST", body }),
   patch: (p, body) => request(p, { method: "PATCH", body }),
@@ -68,56 +74,55 @@ const api = {
 };
 
 /* ---------- guards ---------- */
-function requireAuth(adminOnly) {
+export function requireAuth(adminOnly) {
   const u = getUser();
   if (!getToken() || !u) {
-    location.href = "login.html";
+    location.replace("login.html");
     return null;
   }
   if (adminOnly && u.role !== "admin") {
-    location.href = "dashboard.html";
+    location.replace("dashboard.html");
     return null;
   }
   return u;
 }
 
 /* ---------- nav ---------- */
-function renderNav() {
+export function renderNav() {
   const host = document.getElementById("nav");
   if (!host) return;
   const u = getUser();
   const page = location.pathname.split("/").pop();
-  let links = "";
-  if (!u) {
-    links = `
-      <a href="index.html#how">How it works</a>
-      <a href="index.html#impact">Impact</a>
-      <a class="btn sm" href="login.html" data-testid="nav-login-btn">Sign in</a>`;
-  } else {
-    links = `
-      ${page !== "dashboard.html" ? '<a href="dashboard.html" data-testid="nav-dashboard-btn">Dashboard</a>' : ""}
-      ${u.role === "admin" && page !== "admin.html" ? '<a href="admin.html" data-testid="nav-admin-btn">Admin</a>' : ""}
-      <span class="nav-email" data-testid="nav-user-email">${u.email}</span>
-      <button class="link" id="logoutBtn" data-testid="nav-logout-btn">Log out</button>`;
-  }
+
+  const links = !u
+    ? `<a href="index.html#how">How it works</a>
+       <a href="index.html#impact">Impact</a>
+       <a class="btn sm" href="login.html" data-testid="nav-login-btn">Sign in</a>`
+    : `${page !== "dashboard.html" ? '<a href="dashboard.html" data-testid="nav-dashboard-btn">Dashboard</a>' : ""}
+       ${u.role === "admin" && page !== "admin.html" ? '<a href="admin.html" data-testid="nav-admin-btn">Admin</a>' : ""}
+       <span class="nav-email" data-testid="nav-user-email">${u.email}</span>
+       <button class="link" id="logoutBtn" data-testid="nav-logout-btn">Log out</button>`;
+
+  const home = u ? (u.role === "admin" ? "admin.html" : "dashboard.html") : "index.html";
   host.innerHTML = `
     <div class="wrap nav-inner">
-      <a class="brand" href="${u ? (u.role === "admin" ? "admin.html" : "dashboard.html") : "index.html"}" data-testid="nav-logo">
+      <a class="brand" href="${home}" data-testid="nav-logo">
         <img src="${LOGO}" alt="GreenTrack.ai logo" />
         <span>greentrack<b class="green" style="font-weight:400">.ai</b></span>
       </a>
       <nav class="nav-links">${links}</nav>
     </div>`;
+
   const lo = document.getElementById("logoutBtn");
   if (lo)
     lo.onclick = () => {
       clearAuth();
-      location.href = "index.html";
+      location.replace("index.html");
     };
 }
 
 /* ---------- toast ---------- */
-function toast(msg, type) {
+export function toast(msg, type) {
   let host = document.getElementById("toasts");
   if (!host) {
     host = document.createElement("div");
@@ -133,12 +138,12 @@ function toast(msg, type) {
 }
 
 /* ---------- misc ---------- */
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const dt = (s, len = 16) => (s ? String(s).slice(0, len).replace("T", " ") : "—");
+export const dt = (s, len = 16) => (s ? String(s).slice(0, len).replace("T", " ") : "—");
 
-function revealOnScroll() {
+export function revealOnScroll() {
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
@@ -156,8 +161,8 @@ function revealOnScroll() {
   });
 }
 
-/* Re-runs fn every ms while the tab is visible; returns nothing. */
-function livePoll(fn, ms = 10000, onTick) {
+/* Re-runs fn every ms while the tab is visible. */
+export function livePoll(fn, ms = 10000, onTick) {
   const run = async () => {
     if (document.hidden) return;
     try {
@@ -172,7 +177,7 @@ function livePoll(fn, ms = 10000, onTick) {
   document.addEventListener("visibilitychange", run);
 }
 
-const chartBase = {
+export const chartBase = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
@@ -191,7 +196,5 @@ const chartBase = {
   },
 };
 
-document.addEventListener("DOMContentLoaded", () => {
-  renderNav();
-  revealOnScroll();
-});
+renderNav();
+revealOnScroll();

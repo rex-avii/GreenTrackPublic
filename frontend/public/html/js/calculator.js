@@ -1,4 +1,5 @@
-/* global IMG, api, toast, requireAuth */
+import { IMG, api, toast, requireAuth } from "./api.js";
+
 requireAuth(false);
 document.getElementById("bannerImg").src = IMG.turbines2;
 

@@ -1,4 +1,6 @@
-/* global Chart, IMG, api, toast, esc, dt, requireAuth, livePoll, chartBase */
+import Chart from "https://esm.sh/chart.js@4.4.1/auto";
+import { IMG, api, toast, esc, dt, requireAuth, livePoll, chartBase } from "./api.js";
+
 requireAuth(true);
 document.getElementById("bannerImg").src = IMG.pines;
 

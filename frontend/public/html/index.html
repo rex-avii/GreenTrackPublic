@@ -158,8 +158,9 @@
       </div>
     </footer>
 
-    <script src="js/api.js"></script>
-    <script>
+    <script type="module">
+      import { IMG, LOGO } from "./js/api.js";
+
       document.getElementById("heroImg").src = IMG.hero;
       document.getElementById("pinesImg").src = IMG.pines;
       document.getElementById("ctaImg").src = IMG.turbines2;

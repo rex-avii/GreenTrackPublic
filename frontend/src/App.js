@@ -10,14 +10,15 @@ import Calculator from "./pages/Calculator";
 import Admin from "./pages/Admin";
 import AdminUserDetail from "./pages/AdminUserDetail";
 
+const Spinner = () => (
+  <div className="min-h-screen flex items-center justify-center" data-testid="auth-loading">
+    <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+  </div>
+);
+
 const Guard = ({ children, adminOnly }) => {
   const { user, loading } = useAuth();
-  if (loading)
-    return (
-      <div className="min-h-screen flex items-center justify-center" data-testid="auth-loading">
-        <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      </div>
-    );
+  if (loading) return <Spinner />;
   if (!user) return <Navigate to="/auth" replace />;
   if (adminOnly && user.role !== "admin") return <Navigate to="/dashboard" replace />;
   return children;
@@ -26,7 +27,7 @@ const Guard = ({ children, adminOnly }) => {
 // Unknown URLs land on the right home for who you are, not always the marketing page.
 const CatchAll = () => {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) return <Spinner />;
   if (!user) return <Navigate to="/" replace />;
   return <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace />;
 };

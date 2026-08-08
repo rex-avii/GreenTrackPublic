@@ -1,4 +1,5 @@
-/* global IMG, LOGO, api, toast, getUser, getToken, setAuth */
+import { IMG, LOGO, api, toast, getUser, getToken, setAuth } from "./api.js";
+
 document.getElementById("visualImg").src = IMG.pines;
 document.getElementById("formLogo").src = LOGO;
 
