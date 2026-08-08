@@ -5,9 +5,14 @@ import { toast } from "sonner";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, PieChart, Pie, Cell, Legend,
 } from "recharts";
-import { ArrowLeft, Loader2, Ban, CheckCircle2, Gauge, Wallet, Leaf, Activity as ActivityIcon } from "lucide-react";
+import { ArrowLeft, Loader2, Ban, CheckCircle2, Gauge, Wallet, Leaf, Activity as ActivityIcon,
+  Pencil, Trash2, RotateCcw, Sparkles, ShieldCheck, ShieldOff } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { api } from "../lib/api";
@@ -39,10 +44,24 @@ const Kpi = ({ label, value, icon: Icon, i, testid }) => (
   </motion.div>
 );
 
+const EDITABLE = [
+  ["electricity_kwh", "Electricity (kWh/mo)"],
+  ["gas_m3", "Natural gas (m³/mo)"],
+  ["car_km", "Car (km/mo)"],
+  ["public_transport_km", "Public transport (km/mo)"],
+  ["flight_hours", "Flights (h/mo)"],
+  ["waste_kg_week", "Waste (kg/week)"],
+  ["water_liters_day", "Water (L/day)"],
+  ["shopping_spend", "Shopping spend"],
+  ["household_size", "Household size"],
+];
+
 export default function AdminUserDetail() {
   const { userId } = useParams();
   const nav = useNavigate();
   const [d, setD] = useState(null);
+  const [editEntry, setEditEntry] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const load = () =>
     api.get(`/admin/users/${userId}`).then((r) => setD(r.data)).catch(() => toast.error("Could not load user"));
@@ -57,6 +76,77 @@ export default function AdminUserDetail() {
       toast.success(`User ${status}`);
     } catch {
       toast.error("Could not update user");
+    }
+  };
+
+  const toggleRole = async () => {
+    const role = d.user.role === "admin" ? "user" : "admin";
+    try {
+      await api.patch(`/admin/users/${userId}/role`, { role });
+      setD((p) => ({ ...p, user: { ...p.user, role } }));
+      toast.success(`Now ${role}`);
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Could not change role");
+    }
+  };
+
+  const resetData = async () => {
+    if (!window.confirm("Delete every footprint entry, adopted action and AI plan for this user? The account stays.")) return;
+    try {
+      const r = await api.delete(`/admin/users/${userId}/data`);
+      toast.success(`Wiped ${r.data.entries_deleted} entries`);
+      load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Reset failed");
+    }
+  };
+
+  const deleteUser = async () => {
+    if (!window.confirm(`Permanently delete ${d.user.email} and all their data? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/admin/users/${userId}`);
+      toast.success("User deleted");
+      nav("/admin");
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Delete failed");
+    }
+  };
+
+  const generatePlan = async () => {
+    setBusy(true);
+    try {
+      const r = await api.post(`/admin/users/${userId}/plan`);
+      toast.success(r.data.ai_powered ? "AI plan generated for this user" : "Plan generated from the curated library");
+      load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Could not generate plan");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteEntry = async (entryId) => {
+    if (!window.confirm("Delete this footprint entry?")) return;
+    try {
+      await api.delete(`/admin/entries/${entryId}`);
+      toast.success("Entry deleted");
+      load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Delete failed");
+    }
+  };
+
+  const saveEntry = async () => {
+    setBusy(true);
+    try {
+      await api.patch(`/admin/entries/${editEntry.entry_id}`, editEntry.inputs);
+      toast.success("Entry updated and footprint recalculated");
+      setEditEntry(null);
+      load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Save failed");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -97,13 +187,29 @@ export default function AdminUserDetail() {
               <span className="label-xs">Last login {user.last_login ? user.last_login.slice(0, 16).replace("T", " ") : "—"}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <LiveBadge lastUpdated={lastUpdated} testid="detail-live-badge" />
+            <Button onClick={generatePlan} disabled={busy} variant="outline" data-testid="detail-generate-plan-btn"
+              className="rounded-full border-white/15 bg-white/5 text-foreground hover:bg-white/10 hover:text-foreground">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Sparkles className="mr-2 h-4 w-4" /> Generate plan</>}
+            </Button>
+            <Button onClick={toggleRole} variant="outline" data-testid="detail-toggle-role-btn"
+              className="rounded-full border-white/15 bg-white/5 text-foreground hover:bg-white/10 hover:text-foreground">
+              {user.role === "admin" ? <><ShieldOff className="mr-2 h-4 w-4" /> Demote</> : <><ShieldCheck className="mr-2 h-4 w-4" /> Make admin</>}
+            </Button>
+            <Button onClick={resetData} variant="outline" data-testid="detail-reset-data-btn"
+              className="rounded-full border-white/15 bg-white/5 text-foreground hover:bg-white/10 hover:text-foreground">
+              <RotateCcw className="mr-2 h-4 w-4" /> Reset data
+            </Button>
             <Button onClick={toggleStatus} variant="outline" data-testid="detail-toggle-status-btn"
               className={`rounded-full ${user.status === "active"
                 ? "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
                 : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"}`}>
-              {user.status === "active" ? <><Ban className="mr-2 h-4 w-4" /> Suspend user</> : <><CheckCircle2 className="mr-2 h-4 w-4" /> Reactivate user</>}
+              {user.status === "active" ? <><Ban className="mr-2 h-4 w-4" /> Suspend</> : <><CheckCircle2 className="mr-2 h-4 w-4" /> Reactivate</>}
+            </Button>
+            <Button onClick={deleteUser} variant="outline" data-testid="detail-delete-user-btn"
+              className="rounded-full border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive">
+              <Trash2 className="mr-2 h-4 w-4" /> Delete user
             </Button>
           </div>
         </div>
@@ -115,6 +221,7 @@ export default function AdminUserDetail() {
           <Kpi i={3} testid="detail-kpi-money" label="Money saved" value={`$${stats.money_saved}`} icon={Wallet} />
           <Kpi i={4} testid="detail-kpi-co2" label="CO₂ avoided" value={`${stats.co2_saved} kg`} icon={Leaf} />
         </div>
+        <p className="mt-3 label-xs" data-testid="detail-events-count">{stats.events_count} logged events · user id {user.user_id}</p>
 
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 rounded-lg border border-white/10 bg-card p-6" data-testid="detail-trend-chart">
@@ -178,7 +285,19 @@ export default function AdminUserDetail() {
                     <span className="label-xs">{e.created_at.slice(0, 16).replace("T", " ")}</span>
                     <div className="mt-1 font-display text-xl tracking-tight">{e.total_kg} kg CO₂e</div>
                   </div>
-                  <Badge variant="outline" className="border-border text-muted-foreground uppercase text-[10px] tracking-widest">{e.mode}</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="border-border text-muted-foreground uppercase text-[10px] tracking-widest">{e.mode}</Badge>
+                    <Button size="sm" variant="outline" onClick={() => setEditEntry({ ...e, inputs: { ...e.inputs } })}
+                      data-testid={`edit-entry-${e.entry_id}`}
+                      className="rounded-full border-white/15 bg-white/5 text-foreground hover:bg-white/10 hover:text-foreground">
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => deleteEntry(e.entry_id)}
+                      data-testid={`delete-entry-${e.entry_id}`}
+                      className="rounded-full border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   {Object.entries(e.breakdown).filter(([k]) => k !== "total").map(([k, v]) => (
@@ -267,6 +386,58 @@ export default function AdminUserDetail() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog open={!!editEntry} onOpenChange={(o) => !o && setEditEntry(null)}>
+        <DialogContent className="bg-card border-border" data-testid="edit-entry-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-display tracking-tight">Edit footprint entry</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Saving recalculates this user's breakdown and total from the new numbers.
+            </DialogDescription>
+          </DialogHeader>
+          {editEntry && (
+            <div className="grid grid-cols-2 gap-4 max-h-[55vh] overflow-auto pr-1">
+              {EDITABLE.map(([k, label]) => (
+                <div key={k}>
+                  <Label className="label-xs">{label}</Label>
+                  <Input type="number" min="0" step="any" value={editEntry.inputs[k] ?? 0}
+                    onChange={(ev) => setEditEntry({ ...editEntry, inputs: { ...editEntry.inputs, [k]: ev.target.value } })}
+                    data-testid={`edit-input-${k}`} className="mt-2 bg-secondary border-border" />
+                </div>
+              ))}
+              <div>
+                <Label className="label-xs">Diet</Label>
+                <Select value={editEntry.inputs.diet}
+                  onValueChange={(v) => setEditEntry({ ...editEntry, inputs: { ...editEntry.inputs, diet: v } })}>
+                  <SelectTrigger className="mt-2 bg-secondary border-border" data-testid="edit-input-diet"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {["meat_heavy", "average", "low_meat", "vegetarian", "vegan"].map((x) => (
+                      <SelectItem key={x} value={x}>{x.replace("_", " ")}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="label-xs">Recycles</Label>
+                <Select value={String(editEntry.inputs.recycles)}
+                  onValueChange={(v) => setEditEntry({ ...editEntry, inputs: { ...editEntry.inputs, recycles: v === "true" } })}>
+                  <SelectTrigger className="mt-2 bg-secondary border-border" data-testid="edit-input-recycles"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="true">yes</SelectItem>
+                    <SelectItem value="false">no</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button onClick={saveEntry} disabled={busy} data-testid="save-entry-btn"
+              className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save & recalculate"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,0 +1,366 @@
+{
+  "pass": 90,
+  "fail": 0,
+  "results": [
+    {
+      "name": "admin login",
+      "status": "PASS"
+    },
+    {
+      "name": "admin role",
+      "status": "PASS"
+    },
+    {
+      "name": "target user login",
+      "status": "PASS"
+    },
+    {
+      "name": "target is user role",
+      "status": "PASS"
+    },
+    {
+      "name": "other user login",
+      "status": "PASS"
+    },
+    {
+      "name": "target created entry",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token PATCH /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937/role",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token PATCH /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937/role",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token DELETE /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token DELETE /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token DELETE /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937/data",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token DELETE /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937/data",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token POST /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937/plan",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token POST /admin/users/9ff62b57-2009-49f0-aee9-f2fca1e23937/plan",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token PATCH /admin/entries/1d49b6bf-2022-46d4-b545-642d5a53ac7f",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token PATCH /admin/entries/1d49b6bf-2022-46d4-b545-642d5a53ac7f",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token DELETE /admin/entries/1d49b6bf-2022-46d4-b545-642d5a53ac7f",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token DELETE /admin/entries/1d49b6bf-2022-46d4-b545-642d5a53ac7f",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token GET /admin/export/users",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token GET /admin/export/users",
+      "status": "PASS"
+    },
+    {
+      "name": "401 no token GET /admin/activity-actions",
+      "status": "PASS"
+    },
+    {
+      "name": "403 user token GET /admin/activity-actions",
+      "status": "PASS"
+    },
+    {
+      "name": "stats 200",
+      "status": "PASS"
+    },
+    {
+      "name": "stats active_users",
+      "status": "PASS"
+    },
+    {
+      "name": "stats suspended_users",
+      "status": "PASS"
+    },
+    {
+      "name": "stats admin_users",
+      "status": "PASS"
+    },
+    {
+      "name": "users?role=user 200",
+      "status": "PASS"
+    },
+    {
+      "name": "target in users list",
+      "status": "PASS"
+    },
+    {
+      "name": "target has events_count",
+      "status": "PASS"
+    },
+    {
+      "name": "target has last_seen key",
+      "status": "PASS"
+    },
+    {
+      "name": "users?role=admin only admins",
+      "status": "PASS"
+    },
+    {
+      "name": "export users 200",
+      "status": "PASS"
+    },
+    {
+      "name": "export users csv content-type",
+      "status": "PASS"
+    },
+    {
+      "name": "export users attachment",
+      "status": "PASS"
+    },
+    {
+      "name": "export users has header row",
+      "status": "PASS"
+    },
+    {
+      "name": "export entries 200",
+      "status": "PASS"
+    },
+    {
+      "name": "export entries csv content-type",
+      "status": "PASS"
+    },
+    {
+      "name": "export entries attachment",
+      "status": "PASS"
+    },
+    {
+      "name": "export entries has header row",
+      "status": "PASS"
+    },
+    {
+      "name": "export activity 200",
+      "status": "PASS"
+    },
+    {
+      "name": "export activity csv content-type",
+      "status": "PASS"
+    },
+    {
+      "name": "export activity attachment",
+      "status": "PASS"
+    },
+    {
+      "name": "export activity has header row",
+      "status": "PASS"
+    },
+    {
+      "name": "export actions 200",
+      "status": "PASS"
+    },
+    {
+      "name": "export actions csv content-type",
+      "status": "PASS"
+    },
+    {
+      "name": "export actions attachment",
+      "status": "PASS"
+    },
+    {
+      "name": "export actions has header row",
+      "status": "PASS"
+    },
+    {
+      "name": "export tips 200",
+      "status": "PASS"
+    },
+    {
+      "name": "export tips csv content-type",
+      "status": "PASS"
+    },
+    {
+      "name": "export tips attachment",
+      "status": "PASS"
+    },
+    {
+      "name": "export tips has header row",
+      "status": "PASS"
+    },
+    {
+      "name": "export bogus 400",
+      "status": "PASS"
+    },
+    {
+      "name": "cannot change own role 400",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid role 400",
+      "status": "PASS"
+    },
+    {
+      "name": "promote target 200",
+      "status": "PASS"
+    },
+    {
+      "name": "demote target 200",
+      "status": "PASS"
+    },
+    {
+      "name": "entry PATCH 200",
+      "status": "PASS"
+    },
+    {
+      "name": "entry recomputed total",
+      "status": "PASS"
+    },
+    {
+      "name": "entry PATCH unknown 404",
+      "status": "PASS"
+    },
+    {
+      "name": "plan-for-user 200",
+      "status": "PASS"
+    },
+    {
+      "name": "plan ai_powered=true",
+      "status": "PASS"
+    },
+    {
+      "name": "plan has 6 tips",
+      "status": "PASS"
+    },
+    {
+      "name": "target sees admin-generated plan",
+      "status": "PASS"
+    },
+    {
+      "name": "plan no-entry 400",
+      "status": "PASS"
+    },
+    {
+      "name": "plan unknown user 404",
+      "status": "PASS"
+    },
+    {
+      "name": "activity-actions 200",
+      "status": "PASS"
+    },
+    {
+      "name": "activity-actions includes admin_export",
+      "status": "PASS"
+    },
+    {
+      "name": "activity-actions includes admin_user_role",
+      "status": "PASS"
+    },
+    {
+      "name": "activity-actions includes admin_entry_updated",
+      "status": "PASS"
+    },
+    {
+      "name": "activity-actions includes admin_plan_generated",
+      "status": "PASS"
+    },
+    {
+      "name": "activity filtered by action",
+      "status": "PASS"
+    },
+    {
+      "name": "activity q filter returns results",
+      "status": "PASS"
+    },
+    {
+      "name": "detail before reset",
+      "status": "PASS"
+    },
+    {
+      "name": "reset data 200",
+      "status": "PASS"
+    },
+    {
+      "name": "reset returns counts",
+      "status": "PASS"
+    },
+    {
+      "name": "detail after reset has 0 entries",
+      "status": "PASS"
+    },
+    {
+      "name": "user still exists after reset",
+      "status": "PASS"
+    },
+    {
+      "name": "entry DELETE 200",
+      "status": "PASS"
+    },
+    {
+      "name": "entry DELETE unknown 404",
+      "status": "PASS"
+    },
+    {
+      "name": "cannot delete self 400",
+      "status": "PASS"
+    },
+    {
+      "name": "delete other user 200",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted user 404",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted user entries not in csv",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_user_role",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_user_deleted",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_user_data_reset",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_entry_updated",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_entry_deleted",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_plan_generated",
+      "status": "PASS"
+    },
+    {
+      "name": "activity contains admin_export",
+      "status": "PASS"
+    }
+  ]
+}

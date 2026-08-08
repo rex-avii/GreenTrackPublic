@@ -7,6 +7,7 @@ import {
 } from "recharts";
 import {
   Users, Activity, Leaf, Wallet, Plus, Trash2, Pencil, Loader2, Ban, CheckCircle2, Search, ChevronRight,
+  Download, ShieldCheck, ShieldOff, RotateCcw, Sparkles,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -18,7 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { api, IMG } from "../lib/api";
+import { api, API, IMG } from "../lib/api";
 import { useLivePolling } from "../hooks/useLivePolling";
 import { LiveBadge } from "../components/LiveBadge";
 
@@ -48,27 +49,42 @@ export default function Admin() {
   const [feed, setFeed] = useState([]);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [actionFilter, setActionFilter] = useState("all");
+  const [actionTypes, setActionTypes] = useState([]);
+  const [feedQ, setFeedQ] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blankTip);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, t, a] = await Promise.all([api.get("/admin/stats"), api.get("/admin/tips"), api.get("/admin/activity")]);
+    const [s, t, a, at] = await Promise.all([
+      api.get("/admin/stats"),
+      api.get("/admin/tips"),
+      api.get("/admin/activity", { params: { q: feedQ, action: actionFilter } }),
+      api.get("/admin/activity-actions"),
+    ]);
     setStats(s.data);
     setTips(t.data);
     setFeed(a.data);
-  }, []);
+    setActionTypes(at.data);
+  }, [feedQ, actionFilter]);
 
   const loadUsers = useCallback(async () => {
-    const { data } = await api.get("/admin/users", { params: { q, status: statusFilter } });
+    const { data } = await api.get("/admin/users", { params: { q, status: statusFilter, role: roleFilter } });
     setUsers(data);
-  }, [q, statusFilter]);
+  }, [q, statusFilter, roleFilter]);
 
   useEffect(() => {
     const t = setTimeout(() => loadUsers().catch(() => toast.error("Could not load users")), 250);
     return () => clearTimeout(t);
   }, [loadUsers]);
+
+  useEffect(() => {
+    const t = setTimeout(() => load().catch(() => toast.error("Could not load activity")), 250);
+    return () => clearTimeout(t);
+  }, [load]);
 
   const lastUpdated = useLivePolling(async () => {
     try {
@@ -118,6 +134,44 @@ export default function Admin() {
     }
   };
 
+  const toggleRole = async (u) => {
+    const role = u.role === "admin" ? "user" : "admin";
+    try {
+      await api.patch(`/admin/users/${u.user_id}/role`, { role });
+      setUsers((p) => p.map((x) => (x.user_id === u.user_id ? { ...x, role } : x)));
+      toast.success(`${u.email} is now ${role}`);
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Could not change role");
+    }
+  };
+
+  const removeUser = async (u) => {
+    if (!window.confirm(`Delete ${u.email} and every entry, action and log they own? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/admin/users/${u.user_id}`);
+      setUsers((p) => p.filter((x) => x.user_id !== u.user_id));
+      toast.success(`${u.email} deleted`);
+      load();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Could not delete user");
+    }
+  };
+
+  const exportCsv = (kind) => {
+    const token = localStorage.getItem("gt_token");
+    fetch(`${API}/admin/export/${kind}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.blob())
+      .then((blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `greentrack-${kind}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast.success(`${kind}.csv downloaded`);
+      })
+      .catch(() => toast.error("Export failed"));
+  };
+
   if (!stats)
     return (
       <div className="min-h-screen flex items-center justify-center" data-testid="admin-loading">
@@ -141,10 +195,23 @@ export default function Admin() {
 
       <div className="mx-auto max-w-7xl px-6 mt-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Kpi i={0} testid="admin-kpi-users" label="Registered users" value={stats.total_users} icon={Users} />
+          <Kpi i={0} testid="admin-kpi-users" label="Registered users" value={`${stats.total_users}`} icon={Users} />
           <Kpi i={1} testid="admin-kpi-entries" label="Footprint entries" value={stats.total_entries} icon={Activity} />
           <Kpi i={2} testid="admin-kpi-avg" label="Avg footprint (kg/mo)" value={stats.avg_footprint} icon={Leaf} />
           <Kpi i={3} testid="admin-kpi-saved" label="Community money saved" value={`$${stats.money_saved}`} icon={Wallet} />
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="admin-export-bar">
+          <span className="label-xs mr-1">Export everything</span>
+          {["users", "entries", "activity", "actions", "tips"].map((k) => (
+            <Button key={k} size="sm" variant="outline" onClick={() => exportCsv(k)} data-testid={`export-${k}-btn`}
+              className="rounded-full border-white/15 bg-white/5 text-foreground hover:bg-white/10 hover:text-foreground">
+              <Download className="h-3.5 w-3.5 mr-1.5" /> {k}.csv
+            </Button>
+          ))}
+          <span className="label-xs ml-auto">
+            {stats.active_users} active · {stats.suspended_users} suspended · {stats.admin_users} admin
+          </span>
         </div>
 
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -209,20 +276,28 @@ export default function Admin() {
                   <SelectItem value="suspended">Suspended</SelectItem>
                 </SelectContent>
               </Select>
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger className="w-36 bg-secondary border-border" data-testid="admin-role-filter"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All roles</SelectItem>
+                  <SelectItem value="user">Users</SelectItem>
+                  <SelectItem value="admin">Admins</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="mt-4 rounded-lg border border-white/10 bg-card overflow-hidden" data-testid="admin-users-table">
               <Table>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    {["User", "Role", "Entries", "Latest footprint", "Saved", "Status", "Last login", ""].map((h) => (
+                    {["User", "Role", "Entries", "Latest footprint", "Saved", "Events", "Status", "Last seen", ""].map((h) => (
                       <TableHead key={h} className="label-xs">{h}</TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.length === 0 && (
-                    <TableRow><TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-10">No users match this filter.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={9} className="text-center text-sm text-muted-foreground py-10">No users match this filter.</TableCell></TableRow>
                   )}
                   {users.map((u) => (
                     <TableRow key={u.user_id} onClick={() => nav(`/admin/users/${u.user_id}`)}
@@ -239,14 +314,26 @@ export default function Admin() {
                       <TableCell className="text-sm">{u.entries_count}</TableCell>
                       <TableCell className="text-sm">{u.latest_footprint ? `${u.latest_footprint} kg` : "—"}</TableCell>
                       <TableCell className="text-sm text-primary">${u.money_saved} / {u.co2_saved} kg</TableCell>
+                      <TableCell className="text-sm">{u.events_count}</TableCell>
                       <TableCell>
                         <span className={`text-xs ${u.status === "active" ? "text-primary" : "text-destructive"}`}>{u.status}</span>
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{u.last_login ? u.last_login.slice(0, 10) : "—"}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{u.last_seen ? u.last_seen.slice(0, 10) : "—"}</TableCell>
                       <TableCell className="text-right whitespace-nowrap">
-                        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); toggleUser(u); }} data-testid={`toggle-user-${u.email}`}
+                        <Button size="sm" variant="ghost" title={u.role === "admin" ? "Demote to user" : "Promote to admin"}
+                          onClick={(e) => { e.stopPropagation(); toggleRole(u); }} data-testid={`role-user-${u.email}`}
+                          className="rounded-full text-muted-foreground hover:text-foreground hover:bg-white/5">
+                          {u.role === "admin" ? <ShieldOff className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+                        </Button>
+                        <Button size="sm" variant="ghost" title={u.status === "active" ? "Suspend" : "Reactivate"}
+                          onClick={(e) => { e.stopPropagation(); toggleUser(u); }} data-testid={`toggle-user-${u.email}`}
                           className="rounded-full text-muted-foreground hover:text-foreground hover:bg-white/5">
                           {u.status === "active" ? <Ban className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                        </Button>
+                        <Button size="sm" variant="ghost" title="Delete user and all their data"
+                          onClick={(e) => { e.stopPropagation(); removeUser(u); }} data-testid={`delete-user-${u.email}`}
+                          className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10">
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                         <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); nav(`/admin/users/${u.user_id}`); }}
                           data-testid={`view-user-${u.email}`}
@@ -262,7 +349,25 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="activity" className="mt-6">
-            <div className="rounded-lg border border-white/10 bg-card overflow-hidden" data-testid="admin-activity-table">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[220px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input value={feedQ} onChange={(e) => setFeedQ(e.target.value)} placeholder="Search by email, action or detail"
+                  data-testid="admin-activity-search" className="pl-9 bg-secondary border-border focus-visible:ring-primary" />
+              </div>
+              <Select value={actionFilter} onValueChange={setActionFilter}>
+                <SelectTrigger className="w-56 bg-secondary border-border" data-testid="admin-action-filter"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All event types</SelectItem>
+                  {actionTypes.map((a) => (
+                    <SelectItem key={a} value={a}>{a.replace(/_/g, " ")}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <span className="label-xs">{feed.length} events</span>
+            </div>
+
+            <div className="mt-4 rounded-lg border border-white/10 bg-card overflow-hidden" data-testid="admin-activity-table">
               <Table>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
@@ -271,7 +376,7 @@ export default function Admin() {
                 </TableHeader>
                 <TableBody>
                   {feed.length === 0 && (
-                    <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-10">No activity recorded yet.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-10">No activity matches this filter.</TableCell></TableRow>
                   )}
                   {feed.map((a) => (
                     <TableRow key={a.activity_id} onClick={() => nav(`/admin/users/${a.user_id}`)}
